@@ -96,7 +96,7 @@ The area finds temperature and humidity only if you set the two sensors under **
 
 - Swiping sends the new brightness when you let go. It never turns the light off; tap for that. Swiping right on a dark tile turns the light on.
 - If some lights of a room are on, swiping changes only those.
-- The name of the app depends on what the media player reports. If it reports nothing useful, the card shows "TV on".
+- What the purple pill says depends on what the media player reports. For live TV: the channel, otherwise "Live TV". For apps and inputs: the app, otherwise the name of the source. If a TV reports nothing useful, the card shows "TV on". Speakers without an app name show "Music".
 - A paused speaker is not shown, because many speakers stay paused for hours. A paused TV is.
 - With a keyboard: Enter or Space taps, the left and right arrow keys dim.
 

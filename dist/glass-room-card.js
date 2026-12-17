@@ -12,7 +12,7 @@
  * version. It is distributed WITHOUT ANY WARRANTY. See the LICENSE file or
  * <https://www.gnu.org/licenses/> for details.
  */
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 
 /* ---------- Translations ---------- */
 const I18N = {
@@ -436,6 +436,9 @@ class GlassRoomCard extends HTMLElement {
     const a = s.attributes;
     const text = [a.app_name, a.app_id, a.source].filter(Boolean).join(' ');
     const hit = APPS.find(([re]) => re.test(text));
+    // Live TV: the name of the channel says more than "Live TV".
+    const channel = a.media_channel || (a.media_content_type === 'channel' && a.media_title);
+    if (channel && (!hit || hit[1] === '@live_tv')) return [String(channel), 'mdi:television-classic'];
     if (hit) return [hit[1][0] === '@' ? this._t(hit[1].slice(1)) : hit[1], hit[2]];
     if (a.device_class !== 'tv') return [this._t('music'), 'mdi:music'];
     return a.source && !IDLE_APP.test(text) ? [a.source, 'mdi:television'] : null;
