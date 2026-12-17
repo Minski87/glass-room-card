@@ -12,7 +12,7 @@
  * version. It is distributed WITHOUT ANY WARRANTY. See the LICENSE file or
  * <https://www.gnu.org/licenses/> for details.
  */
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 
 /* ---------- Translations ---------- */
 const I18N = {
@@ -447,17 +447,18 @@ class GlassRoomCard extends HTMLElement {
     const tv = (s) => s.attributes.device_class === 'tv';
     const tvOn = players.some((s) => tv(s) && !['off', 'standby', 'idle', ...GONE].includes(s.state));
     const first = (test) => { for (const s of players) if (test(s)) { const w = this._what(s); if (w) return w; } return null; };
-    const playing = first((s) => s.state === 'playing');
+    // Many TVs only report "on" for live TV or a console, without a play state. That counts as running.
+    const running = first((s) => s.state === 'playing') || first((s) => tv(s) && s.state === 'on');
     // Speakers often stay "paused" for hours, so that only counts while a TV in the room is on.
-    const media = playing
-      || first((s) => tv(s) && ['on', 'paused', 'buffering'].includes(s.state))
+    const media = running
+      || first((s) => tv(s) && ['paused', 'buffering'].includes(s.state))
       || (tvOn && (first((s) => s.state === 'paused') || [this._t('tv_on'), 'mdi:television']))
       || null;
     el.media.hidden = !media;
     if (!media) return;
     el.mediaText.textContent = media[0];
     el.mediaIcon.setAttribute('icon', media[1]);
-    el.eq.hidden = !playing;
+    el.eq.hidden = !running;
     say.push(media[0]);
   }
 

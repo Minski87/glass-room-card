@@ -89,7 +89,7 @@ The area finds temperature and humidity only if you set the two sensors under **
 | Red circle | A window or door is open |
 | Circle with lines | The covers are not fully open. One to three lines: partly closed. Four lines: closed |
 | Drop | Humidity. Yellow is dry, green is fine, blue is humid |
-| Purple pill | Something is playing. The small equalizer moves during playback |
+| Purple pill | Something is playing. The small equalizer moves during playback, and while a TV is on that reports an app or source but no play state |
 | Line at the bottom | Brightness |
 
 ## Good to know
