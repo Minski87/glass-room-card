@@ -11,12 +11,15 @@ One compact glass tile per room for Home Assistant. It shows what matters when y
 - Pick an area and the card finds its lights, covers, windows, doors and media players by itself
 - The whole tile lights up when the light is on, tinted in the color of the lamp
 - Swipe sideways to dim, tap to switch, hold for anything you like
+- Tap the cover icon to control the covers, tap the window icon to see every sensor. Or choose your own actions
 - Shows only what differs from normal: no icon means the windows are closed and the covers are open
 - Names the running app or source, such as YouTube, Netflix, Spotify or a game console
 - Calm mode at night, light and dark themes, English and German
 - Visual editor, no other cards required
 
 ![The same rooms in light mode](images/light.png)
+
+![The popups for covers and for windows and doors](images/popups.png)
 
 ## Installation
 
@@ -74,6 +77,8 @@ You can combine both. Anything you name replaces what the card found in the area
 | `tap_action` | Toggle the light | [Action](https://www.home-assistant.io/dashboards/actions/). Without a light: more info |
 | `hold_action` | More info | Action |
 | `double_tap_action` | None | Action. Setting one delays a single tap by a quarter of a second |
+| `covers_tap_action` | Popup with the covers | Action for a tap on the cover icon |
+| `openings_tap_action` | Popup with the sensors | Action for a tap on the window icon |
 | `animations` | `true` | Pulse, equalizer and moving covers |
 | `blur` | `false` | Blur what is behind the tile. Looks best on photos, costs power on older tablets |
 | `night_entity` | | While this entity is on, tiles without light are dimmed and animations stop |
@@ -92,7 +97,26 @@ The area finds temperature and humidity only if you set the two sensors under **
 | Purple pill | Something is playing. The small equalizer moves during playback, and while a TV is on that reports an app or source but no play state |
 | Line at the bottom | Brightness |
 
+## The two popups
+
+**Covers:** drag the cover in the window to the position you want, or use the buttons. A dashed line marks the target until the cover gets there. If a window or door of the room is open, the popup says so. Tap a name for more info.
+
+**Windows and doors:** every sensor with its state, since when, and the battery if the device reports one. Tap a row for more info.
+
+To use something else, set an action. With `none`, the icon is just a part of the tile again:
+
+```yaml
+covers_tap_action:
+  action: navigate
+  navigation_path: /lovelace/covers
+openings_tap_action:
+  action: none
+```
+
 ## Good to know
+
+- The icons only show when a cover is not fully open or a window is open, so the popups are only within reach then.
+- "Since when" is the last change Home Assistant knows. After a restart it can start over.
 
 - Swiping sends the new brightness when you let go. It never turns the light off; tap for that. Swiping right on a dark tile turns the light on.
 - If some lights of a room are on, swiping changes only those.
