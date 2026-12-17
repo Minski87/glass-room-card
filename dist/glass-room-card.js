@@ -12,7 +12,7 @@
  * version. It is distributed WITHOUT ANY WARRANTY. See the LICENSE file or
  * <https://www.gnu.org/licenses/> for details.
  */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 /* ---------- Translations ---------- */
 const I18N = {
@@ -113,7 +113,7 @@ const areaEntities = (hass, areaId) => {
 const DROP = 'M8.5 1.5C8.5 1.5 2 9 2 13.2a6.5 6.5 0 0 0 13 0C15 9 8.5 1.5 8.5 1.5Z';
 
 const CSS = `
-:host{display:block;height:100%}
+:host{display:block;height:100%;color:var(--primary-text-color)}
 ha-card{position:relative;isolation:isolate;box-sizing:border-box;height:100%;min-height:112px;padding:11px 12px 8px;border-radius:24px;overflow:hidden;cursor:pointer;
   color:var(--primary-text-color);--mu:var(--secondary-text-color);--acc:#ffb300;
   background:linear-gradient(165deg,rgba(255,255,255,.115),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.13);
@@ -251,7 +251,8 @@ class GlassRoomCard extends HTMLElement {
     if (!this._c) return;
     if (!old || old.entities !== hass.entities || old.devices !== hass.devices || old.areas !== hass.areas) this._found = null;
     if (!this._found) this._resolve();
-    const dark = !(hass.themes && hass.themes.darkMode === false);
+    if (!old || old.themes !== hass.themes) this._look();
+    const dark = this._isDark();
     const lang = (hass.locale && hass.locale.language) || hass.language || 'en';
     const now = this._ids.map((id) => hass.states[id]);
     if (this._seen && dark === this._dark && lang === this._lang && now.every((s, i) => s === this._seen[i])) return;
@@ -263,10 +264,37 @@ class GlassRoomCard extends HTMLElement {
 
   get hass() { return this._hass; }
 
+  connectedCallback() { this._look(); }
+
+  // A view can have a dark theme while the device is in light mode, so the text colour decides.
+  // Themes are applied after the cards are created, hence the second look.
+  _look() {
+    this._themeDark = undefined;
+    clearTimeout(this._lookTimer);
+    this._lookTimer = setTimeout(() => {
+      this._themeDark = undefined;
+      if (this._hass && this._c) this.hass = this._hass;
+    }, 300);
+  }
+
+  _isDark() {
+    if (this._themeDark === undefined) {
+      const fallback = !(this._hass.themes && this._hass.themes.darkMode === false);
+      if (!this.isConnected) return fallback;
+      const probe = document.createElement('canvas').getContext('2d');
+      probe.fillStyle = getComputedStyle(this).color;
+      probe.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = probe.getImageData(0, 0, 1, 1).data;
+      this._themeDark = red * 0.299 + green * 0.587 + blue * 0.114 > 127;
+    }
+    return this._themeDark;
+  }
+
   disconnectedCallback() {
     clearTimeout(this._holdTimer);
     clearTimeout(this._tapTimer);
     clearTimeout(this._backTimer);
+    clearTimeout(this._lookTimer);
     this._down = null;
     this._drag = false;
     if (this._card) this._card.classList.remove('press', 'drag');
